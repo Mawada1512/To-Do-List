@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>To Do List</title>
+    <style>
+      body {
+        background-color: #aaeebe;
+        font-size: 1rem;
+        color: #163a21;
+        text-align: center;
+      }
+      h1 {
+        font-size: 3rem;
+      }
+      input {
+        display: block;
+        margin: auto;
+        padding: 1rem 0.5rem;
+        border: 2px solid #163a21;
+        border-radius: 0.5rem;
+        width: 30%;
+        background-color: #c7ebc7;
+      }
+      .main {
+        width: 15%;
+        padding: 0.5rem 1rem;
+        border: 2px solid #163a21;
+        border-radius: 0.5rem;
+        margin: 1rem auto;
+        color: #aaeebe;
+        background-color: #163a21;
+      }
+      .main:hover {
+        background-color: #aaeebe;
+        color: #163a21;
+        cursor: pointer;
+      }
+      ul {
+        list-style: none;
+        margin-top: 4rem;
+      }
+      li {
+        margin: auto;
+        max-width: 500px;
+        margin-top: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      li:hover {
+        cursor: pointer;
+      }
+      .del {
+        border: 2px solid #163a21;
+        border-radius: 0.5rem;
+        padding: 0.2rem 0.5rem;
+        color: #aaeebe;
+        background-color: #163a21;
+        font-size: 1rem;
+        margin-left: 0.5rem;
+      }
+      .del:hover {
+        background-color: #aaeebe;
+        color: #163a21;
+        cursor: pointer;
+      }
+      p {
+        margin-top: 3rem;
+        font-style: italic;
+        font-weight: lighter;
+        opacity: 0.5;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>To Do List</h1>
+    <input type="text" id="input-text" placeholder="Enter Task" />
+    <button class="main" id="add-task-btn">Add Task</button>
+    <ul id="task-list"></ul>
+    <p>THIS IS MIMI</p>
+
+    <script>
+      // ===== DOM Elements =====
+      const inputText = document.getElementById("input-text");
+      const addTaskBtn = document.getElementById("add-task-btn");
+      const taskList = document.getElementById("task-list");
+
+      // ===== Load tasks from localStorage =====
+      let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+      // ===== Render a task =====
+      function render(taskObject) {
+        const li = document.createElement("li");
+
+        // span for task text
+        const span = document.createElement("span");
+        span.textContent = taskObject.text;
+        if (taskObject.completed) span.style.textDecoration = "line-through";
+
+        // toggle completion on text click
+        span.addEventListener("click", () => {
+          taskObject.completed = !taskObject.completed;
+          span.style.textDecoration = taskObject.completed
+            ? "line-through"
+            : "none";
+          localStorage.setItem("tasks", JSON.stringify(tasks));
+        });
+
+        span.addEventListener("dblclick", () => {
+          const newText = prompt("Edit your task:", taskObject.text);
+          if (newText !== null && newText.trim() !== "") {
+            taskObject.text = newText.trim();
+            span.textContent = taskObject.text;
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+          }
+        });
+
+        // delete button
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.classList.add("del");
+        deleteBtn.addEventListener("click", (e) => {
+          e.stopPropagation(); // prevent span click
+          li.remove();
+          tasks = tasks.filter((t) => t !== taskObject);
+          localStorage.setItem("tasks", JSON.stringify(tasks));
+        });
+
+        // append elements
+        li.appendChild(span);
+        li.appendChild(deleteBtn);
+        taskList.appendChild(li);
+      }
+
+      // ===== Render all tasks on page load =====
+      tasks.forEach(render);
+
+      // ===== Add task function =====
+      function addTask() {
+        const taskText = inputText.value.trim();
+        if (taskText === "") return;
+
+        const taskObject = { text: taskText, completed: false };
+        tasks.push(taskObject);
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+        render(taskObject);
+
+        inputText.value = "";
+      }
+
+      // ===== Event listeners =====
+      addTaskBtn.addEventListener("click", addTask);
+      inputText.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") addTask();
+      });
+    </script>
+  </body>
+</html>
